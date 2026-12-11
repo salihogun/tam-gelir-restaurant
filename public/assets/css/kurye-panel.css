@@ -1,0 +1,39 @@
+/* Kurye paneli: telefon öncelikli kart görünümü */
+.tgk{display:flex;flex-direction:column;gap:14px;max-width:720px;margin:0 auto;width:100%}
+.tgk-muted{color:#64748b;font-weight:400}
+.tgk-alert{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:12px;padding:12px 14px;font-size:.9rem}
+.tgk-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tgk-stats>div{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.tgk-stats span{font-size:.75rem;color:#64748b}
+.tgk-stats b{font-size:1.35rem;color:#0f172a}
+.tgk-stats b small{font-size:.7rem;font-weight:500}
+.tgk-stats>div>small{font-size:.68rem}
+.tgk-tabs{display:flex;gap:6px;background:#f1f5f9;border-radius:12px;padding:4px}
+.tgk-tabs button{flex:1;padding:8px;border-radius:9px;font-weight:600;font-size:.9rem;color:#475569}
+.tgk-tabs button.is-active{background:#fff;color:#0077B6;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.tgk-card{background:#fff;border:1px solid #e2e8f0;border-left:5px solid #f59e0b;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.tgk-card.is-road{border-left-color:#0077B6}
+.tgk-card.is-cancel{border-left-color:#e11d48;opacity:.7}
+.tgk-card header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tgk-card header b{font-size:1.05rem}
+.tgk-price{font-weight:700;font-size:1.05rem}
+.tgk-badge{display:inline-block;margin-left:6px;font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:99px;background:#fef3c7;color:#92400e}
+.tgk-badge.s3{background:#e0f2fe;color:#075985}.tgk-badge.s4{background:#d1fae5;color:#065f46}.tgk-badge.s5{background:#ffe4e6;color:#9f1239}
+.tgk-row{display:grid;grid-template-columns:92px 1fr;gap:8px;font-size:.9rem}
+.tgk-row>span{color:#64748b;font-size:.78rem;padding-top:2px}
+.tgk-collect{color:#b45309}.tgk-paid{color:#047857;font-weight:600}
+.tgk-pos{margin-top:4px;font-weight:600;color:#b45309}
+.tgk-items summary{cursor:pointer;font-size:.85rem;color:#0077B6;font-weight:600}
+.tgk-items ul{margin:6px 0 0;padding-left:4px;font-size:.88rem;display:flex;flex-direction:column;gap:4px}
+.tgk-card footer{display:flex;flex-wrap:wrap;gap:8px;padding-top:6px;border-top:1px dashed #e2e8f0}
+.tgk-card footer>*:first-child{flex:1 1 100%}
+.tgk-card footer>*:first-child button,.tgk-card footer>*:first-child.fi-btn{width:100%;justify-content:center;padding-block:.7rem}
+.tgk-empty{text-align:center;color:#64748b;padding:40px 16px;border:1px dashed #cbd5e1;border-radius:14px}
+.dark .tgk-stats>div,.dark .tgk-card{background:#111827;border-color:#1f2937}
+.dark .tgk-stats b{color:#f1f5f9}
+.dark .tgk-tabs{background:#1f2937}.dark .tgk-tabs button.is-active{background:#111827}
+@media (max-width:480px){.tgk-stats b{font-size:1.1rem}.tgk-row{grid-template-columns:78px 1fr}}
+
+/* Teslimat mesafesi (restorandan kuş uçuşu) */
+.tgk-dist { display: inline-block; margin-left: 4px; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(14, 116, 144, .12); color: #0e7490; white-space: nowrap; }
+.dark .tgk-dist { background: rgba(103, 232, 249, .14); color: #67e8f9; }

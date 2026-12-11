@@ -1,0 +1,58 @@
+# TamGelir restoran (partner) paneli – http://localhost:8010
+# TamGelir kurye paneli – http://localhost:8020 (aynı kod, PANEL_APP=kurye, ayrı oturum çerezi)
+# Ana projenin (../tam-gelir) PHP imajını ve MySQL'ini kullanır.
+# Önce ana projeyi başlatın: (cd ../tam-gelir && docker compose up -d)
+services:
+  app:
+    image: tam-gelir-app
+    working_dir: /var/www/html
+    # Yükleme sınırı: mağaza açılış fotoğrafları (telefon fotoğrafı) 2 MB'ı aşabiliyor.
+    command: >
+      sh -c "cd public && php -d upload_max_filesize=10M -d post_max_size=40M -S 0.0.0.0:8000 -t . ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php"
+    ports:
+      - "8010:8000"
+    volumes:
+      - .:/var/www/html
+      # Ortak medya (ürün görselleri vb.)
+      - ../tam-gelir/storage/app/public:/var/www/shared-media
+      # Gizli mağaza açılış fotoğrafları (yönetim de okur)
+      - ../tam-gelir/storage/app/private/restaurant-opening:/var/www/opening-docs
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: secret
+      DB_DATABASE: tam-gelir
+      SHARED_MEDIA_ROOT: /var/www/shared-media
+      OPENING_DOCS_ROOT: /var/www/opening-docs
+    networks:
+      - tamgelir
+
+  kurye:
+    image: tam-gelir-app
+    working_dir: /var/www/html
+    command: >
+      sh -c "cd public && php -S 0.0.0.0:8000 -t . ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php"
+    ports:
+      - "8020:8000"
+    volumes:
+      - .:/var/www/html
+      - ../tam-gelir/storage/app/public:/var/www/shared-media
+    environment:
+      PANEL_APP: kurye
+      AUTH_GUARD: kurye
+      APP_URL: http://localhost:8020
+      SESSION_COOKIE: tamgelir_kurye_session
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: secret
+      DB_DATABASE: tam-gelir
+      SHARED_MEDIA_ROOT: /var/www/shared-media
+    networks:
+      - tamgelir
+
+networks:
+  tamgelir:
+    name: tam-gelir_default
+    external: true

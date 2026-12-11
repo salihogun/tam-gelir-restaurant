@@ -1,0 +1,98 @@
+/* İşletme başvurusu sayfası (restoran sitesi, panel dışı) — TamGelir renkleri */
+:root { --ba-primary: #0077B6; --ba-primary-soft: rgb(0 119 182 / .1); --ba-coral: #F25C54; --ba-dark: #0f172a; --ba-text: #475569; --ba-line: #e2e8f0; --ba-bg: #f4f7fb; --ba-danger: #e11d48; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ba-bg); color: var(--ba-dark); font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: var(--ba-primary); }
+[hidden] { display: none !important; }
+.ba-wrap { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+.ba-top { background: #fff; border-bottom: 1px solid var(--ba-line); }
+.ba-top-in { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 64px; max-width: 1040px; }
+.ba-logo img { display: block; height: 36px; width: auto; }
+.ba-login { font-size: 14px; color: var(--ba-text); text-decoration: none; }
+.ba-login b { color: var(--ba-primary); }
+.ba-main { padding-top: 32px; padding-bottom: 32px; }
+.ba-intro { text-align: center; margin-bottom: 22px; }
+.ba-intro h1 { font-size: 30px; font-weight: 800; margin: 8px 0; letter-spacing: -.01em; }
+.ba-intro > p:not(.ba-kicker) { color: var(--ba-text); margin: 0 auto; max-width: 560px; }
+.ba-kicker { display: inline-block; margin: 0; padding: 4px 12px; border-radius: 999px; background: var(--ba-primary-soft); color: var(--ba-primary); font-size: 13px; font-weight: 700; }
+.ba-perks { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; list-style: none; padding: 0; margin: 16px 0 0; }
+.ba-perks li { padding: 6px 12px; border-radius: 999px; background: #fff; border: 1px solid var(--ba-line); font-size: 13px; font-weight: 600; color: var(--ba-text); }
+.ba-card { background: #fff; border: 1px solid var(--ba-line); border-radius: 18px; padding: 24px; margin-bottom: 18px; box-shadow: 0 10px 30px -18px rgb(15 23 42 / .25); }
+.ba-form h2 { display: flex; align-items: center; gap: 10px; font-size: 18px; margin: 4px 0 14px; }
+.ba-form h2 + * { margin-top: 0; }
+.ba-form .ba-field + h2, .ba-form .ba-row + h2 { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--ba-line); }
+.ba-step { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: var(--ba-primary); color: #fff; font-size: 13px; }
+.ba-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.ba-field { margin-bottom: 14px; }
+.ba-field label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+.ba-field input, .ba-field select { width: 100%; padding: 11px 12px; border: 1px solid var(--ba-line); border-radius: 10px; background: #fff; font: inherit; color: var(--ba-dark); }
+.ba-field input:focus, .ba-field select:focus { outline: none; border-color: var(--ba-primary); box-shadow: 0 0 0 3px var(--ba-primary-soft); }
+.ba-field select:disabled { background: #f1f5f9; color: #94a3b8; }
+.ba-field.has-error input, .ba-field.has-error select { border-color: var(--ba-danger); }
+.ba-error { margin: 4px 0 0; color: var(--ba-danger); font-size: 13px; }
+.ba-hint { margin: 4px 0 0; color: #64748b; font-size: 13px; }
+.ba-hint-block { margin: -4px 0 14px; }
+.ba-alert { margin-bottom: 16px; padding: 10px 14px; border-radius: 10px; background: #fff1f2; color: #9f1239; font-size: 14px; }
+.ba-check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--ba-text); margin-bottom: 8px; cursor: pointer; }
+.ba-check input { margin-top: 3px; width: 17px; height: 17px; accent-color: var(--ba-primary); flex: none; }
+.ba-check.has-error span { color: var(--ba-danger); }
+.ba-check a { font-weight: 600; }
+.ba-btn { display: inline-block; padding: 13px 22px; border: 0; border-radius: 12px; background: var(--ba-primary); color: #fff; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; transition: background .15s; }
+.ba-btn:hover { background: #005f92; }
+.ba-btn-block { display: block; width: 100%; margin-top: 12px; font-size: 16px; }
+.ba-done { text-align: center; padding: 40px 24px; }
+.ba-done-ico { font-size: 44px; }
+.ba-done h1 { font-size: 26px; margin: 8px 0; }
+.ba-done p { color: var(--ba-text); max-width: 480px; margin: 0 auto 20px; }
+.ba-legal { font-size: 14px; color: var(--ba-text); scroll-margin-top: 16px; }
+.ba-legal h2 { font-size: 20px; margin: 0 0 8px; color: var(--ba-dark); }
+.ba-legal h3 { font-size: 15px; margin: 18px 0 6px; color: var(--ba-dark); }
+.ba-legal p { margin: 0 0 8px; line-height: 1.6; }
+.ba-legal ul { margin: 0; padding-left: 20px; }
+.ba-legal li { margin-bottom: 2px; line-height: 1.6; }
+.ba-foot { padding: 20px 0 32px; text-align: center; font-size: 13px; color: #94a3b8; }
+@media (max-width: 560px) {
+    .ba-row { grid-template-columns: 1fr; }
+    .ba-intro h1 { font-size: 24px; }
+    .ba-card { padding: 18px; }
+    .ba-login { font-size: 13px; }
+}
+
+/* Üyelik / VIP */
+.ba-vip { display: flex; gap: 12px; align-items: flex-start; padding: 16px; border-radius: 14px; border: 2px solid #FFC94D; background: linear-gradient(135deg, #fffaf0, #fff4d6); cursor: pointer; margin-bottom: 12px; }
+.ba-vip input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--ba-coral); flex: none; }
+.ba-vip-body { display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: var(--ba-text); }
+.ba-vip-body > b { font-size: 16px; color: var(--ba-dark); }
+.ba-vip-tag { align-self: flex-start; padding: 2px 10px; border-radius: 999px; background: var(--ba-coral); color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; margin-bottom: 4px; }
+.ba-plan { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border-radius: 14px; background: #f8fafc; border: 1px solid var(--ba-line); font-size: 14px; color: var(--ba-text); margin-bottom: 10px; }
+.ba-plan b { color: var(--ba-dark); }
+
+/* Seçimler: iş tipi kartları, çipler ve özel seçim kutusu */
+.ba-choice-set { border: 0; padding: 0; min-width: 0; }
+.ba-choice-set legend { padding: 0; font-weight: 600; font-size: 14px; margin-bottom: 8px; }
+.ba-types { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ba-type, .ba-chip { position: relative; cursor: pointer; }
+.ba-type input, .ba-chip input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.ba-type-box { display: flex; align-items: center; gap: 12px; height: 100%; box-sizing: border-box; padding: 14px 16px; border: 1.5px solid var(--ba-line); border-radius: 14px; background: #fff; transition: border-color .15s, box-shadow .15s, background .15s; }
+.ba-type-ico { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--ba-bg); font-size: 22px; transition: background .15s; }
+.ba-type-text { display: flex; flex-direction: column; min-width: 0; }
+.ba-type-text b { font-size: 15px; }
+.ba-type-text small { font-size: 12.5px; color: var(--ba-text); line-height: 1.35; }
+.ba-type:hover .ba-type-box { border-color: #b9d7ea; }
+.ba-type input:checked + .ba-type-box { border-color: var(--ba-primary); background: #f3f9fd; box-shadow: 0 0 0 3px var(--ba-primary-soft); }
+.ba-type input:checked + .ba-type-box .ba-type-ico { background: var(--ba-primary-soft); }
+.ba-type input:focus-visible + .ba-type-box, .ba-chip input:focus-visible + span { outline: 2px solid var(--ba-primary); outline-offset: 2px; }
+.ba-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.ba-chip span { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px 8px 10px; border: 1.5px solid var(--ba-line); border-radius: 999px; background: #fff; font-size: 14px; font-weight: 500; color: var(--ba-dark); transition: border-color .15s, background .15s, color .15s; }
+.ba-chip i { font-style: normal; font-size: 16px; line-height: 1; }
+.ba-chip:hover span { border-color: #b9d7ea; }
+.ba-chip input:checked + span { border-color: var(--ba-primary); background: var(--ba-primary); color: #fff; font-weight: 600; }
+.ba-choice-set.has-error .ba-type-box, .ba-choice-set.has-error .ba-chip span { border-color: #fda4af; }
+.ba-select { position: relative; display: block; }
+.ba-select::after { content: ''; position: absolute; right: 14px; top: 50%; width: 8px; height: 8px; margin-top: -6px; border-right: 2px solid #64748b; border-bottom: 2px solid #64748b; transform: rotate(45deg); pointer-events: none; }
+.ba-field .ba-select select { appearance: none; -webkit-appearance: none; padding-right: 38px; cursor: pointer; min-height: 46px; }
+.ba-field .ba-select select:hover:not(:disabled) { border-color: #b9d7ea; }
+.ba-select:has(select:disabled)::after { opacity: .4; }
+@media (max-width: 560px) {
+    .ba-types { grid-template-columns: 1fr; }
+}

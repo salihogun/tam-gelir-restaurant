@@ -1,0 +1,75 @@
+/* Mutfak ekranı (KDS): koyu, büyük yazı, dokunmatik */
+html,body.fi-body{background:#0f1115!important;margin:0;overflow:hidden}
+[x-cloak]{display:none!important}
+.kds{--kds-font:14px;position:fixed;inset:0;display:flex;flex-direction:column;background:#0f1115;color:#e5e7eb;font-size:var(--kds-font);-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.kds button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.kds-top{display:flex;align-items:center;gap:14px;padding:10px 16px;background:#171a21;border-bottom:1px solid #262b35;flex-wrap:wrap}
+.kds-brand{display:flex;align-items:center;gap:10px;font-size:1.2em}
+.kds-brand img{width:32px;height:32px}
+.kds-clock{font-variant-numeric:tabular-nums;color:#9ca3af;margin-left:6px;font-weight:600}
+.kds-modes,.kds-tools{display:flex;gap:6px}
+.kds-tools{margin-left:auto;flex-wrap:wrap}
+.kds-modes button,.kds-tools button,.kds-stations button{background:#232833;padding:10px 16px;border-radius:10px;min-height:46px;font-weight:600;font-size:.95em}
+.kds-modes button.on,.kds-tools button.on,.kds-stations button.on{background:#0077B6;color:#fff}
+.kds-pending{background:#1d4ed8;color:#fff;padding:9px 14px;border-radius:10px;font-weight:700;animation:kdsPulse 1.6s infinite}
+@keyframes kdsPulse{50%{opacity:.6}}
+.kds-stations{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 16px;background:#141821;border-bottom:1px solid #262b35}
+.kds-stations>span{color:#9ca3af;margin-right:4px}
+.kds-board{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:10px;min-height:0}
+.kds-board.is-archive{grid-template-columns:1fr}
+.kds-col{display:flex;flex-direction:column;min-height:0;background:#151820;border-radius:12px;padding:8px}
+.kds-col h2{margin:0 4px 8px;font-size:1.2em;font-weight:800;display:flex;align-items:center;gap:8px}
+.kds-col h2 span{background:#2a303c;border-radius:99px;padding:1px 10px;font-size:.95em}
+.kds-cards{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px;-webkit-overflow-scrolling:touch}
+.is-archive .kds-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));align-content:start}
+.kds-card{background:#1e232d;border-radius:12px;border:2px solid transparent;display:flex;flex-direction:column}
+.kds-card>header{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;font-size:1.1em;background:#0e7490;color:#fff}
+.kds-card.c-bekliyor>header{background:#ea580c}
+.kds-card.c-hazir>header{background:#15803d}
+.kds-card.c-arsiv>header{background:#374151}
+.kds-card.u-soon:not(.c-hazir):not(.c-arsiv){border-color:#f59e0b}
+.kds-card.u-late:not(.c-hazir):not(.c-arsiv){border-color:#ef4444}
+.kds-card.u-late:not(.c-hazir):not(.c-arsiv)>header{background:#b91c1c}
+.kds-time{font-variant-numeric:tabular-nums;font-weight:800}
+.kds-meta{padding:4px 10px 0;color:#9ca3af;font-size:.8em}
+.kds-meta em{color:#f87171;font-style:normal;font-weight:800;margin-left:4px}
+.kds-items{list-style:none;margin:2px 0 0;padding:0 6px}
+.kds-items li{padding:5px 4px;border-bottom:1px dashed #303644;border-radius:6px;line-height:1.3}
+.kds-items li:last-child{border-bottom:0}
+.kds-items li:active{background:#262c38}
+.kds-items li.done{opacity:.4}
+.kds-items li.done .kds-item-name{text-decoration:line-through}
+.kds-item-name{font-size:1.02em;font-weight:600}
+.kds-item-name b{color:#fbbf24;margin-right:2px}
+.kds-opt{font-size:.8em;color:#cbd5e1;margin-top:1px;padding-left:20px;display:flex;flex-wrap:wrap;gap:0 10px}
+.kds-opt span{color:#94a3b8}
+.kds-note{margin:3px 0 0 20px;background:#facc15;color:#111827;font-weight:700;padding:3px 8px;border-radius:6px;display:inline-block;font-size:.9em}
+.kds-station{display:inline-block;vertical-align:middle;margin:0 0 0 6px;font-weight:500;font-size:.72em;color:#93c5fd;background:#1e3a5f;padding:1px 7px;border-radius:99px}
+.kds-others{margin:3px 10px 0;color:#93c5fd;font-size:.85em}
+.kds-cnote{margin:4px 10px 0;padding:4px 8px;background:#3b2f13;color:#fde68a;border-radius:8px;font-size:.88em}
+.kds-card>footer{padding:8px 10px 10px;margin-top:auto}
+.kds-card footer button{width:100%;min-height:50px;border-radius:10px;font-size:1.05em;font-weight:800}
+.b-start{background:#f97316;color:#fff}
+.b-ready{background:#16a34a;color:#fff}
+.b-hand{background:#0077B6;color:#fff}
+.b-undo{background:#374151}
+.kds-row{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+.kds-courier{color:#cbd5e1;margin-bottom:6px;font-weight:600;font-size:.9em}
+.kds-empty{color:#4b5563;text-align:center;padding:30px 0;font-size:1.5em}
+.kds button:disabled{opacity:.5}
+@media (max-width:900px){.kds-board{grid-template-columns:1fr;overflow-y:auto}.kds-col{min-height:300px}}
+.kds-card footer button.armed{background:#facc15;color:#111827;animation:kdsPulse .8s infinite}
+.kds-opt-g span{color:#94a3b8}
+.kds-zoom{display:flex;gap:4px}
+.kds-zoom button{min-width:46px;padding:10px 8px!important}
+/* Uzun siparişler: kart sütunda kısalmasın, sütun kendi içinde kayar */
+.kds-card{flex-shrink:0}
+/* Uzun kartta işlem düğmesi sütunun altına yapışık kalır */
+.kds-card>footer{position:sticky;bottom:0;background:#1e232d;box-shadow:0 -8px 12px -8px rgba(0,0,0,.6);z-index:1}
+.kds-card>header{border-radius:10px 10px 0 0}
+.kds-card>footer{border-radius:0 0 10px 10px}
+
+/* ---- Masa siparişleri (QR) ---- */
+.kds-card.is-table { border-top: 0.25em solid #38bdf8; }
+.kds-table-tag { display: inline-block; background: #0c4a6e; color: #e0f2fe; padding: 0.05em 0.45em; border-radius: 0.35em; }
+.kds-table-no { opacity: .7; font-weight: 600; }
