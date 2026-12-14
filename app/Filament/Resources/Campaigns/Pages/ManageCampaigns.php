@@ -26,7 +26,8 @@ class ManageCampaigns extends ManageRecords
                 ->icon(Heroicon::OutlinedLightBulb)
                 ->color('gray')
                 ->url(CampaignSuggestions::getUrl()),
-            CreateAction::make()->label('Kampanya ekle')->modalWidth('3xl')->createAnother(false),
+            CreateAction::make()->label('Kampanya ekle')->modalWidth('3xl')->createAnother(false)
+                ->mutateDataUsing(fn (array $data) => CampaignResource::prepare($data)),
         ];
     }
 }

@@ -35,8 +35,14 @@ class Campaign extends Model
     /** Ürün bazında indirim yapanlar: her sepet satırına en avantajlı olanı uygulanır. */
     public const ITEM_LEVEL = ['bogo', 'product_discount', 'happy_hour'];
 
+    /** İndirim şekilleri. item_price: eşik tutarı aşınca seçili üründe fiyat oranı (kupon ve tutar üzeri kampanyada). */
+    public const KINDS = ['percent' => 'Yüzde (%)', 'fixed' => 'Tutar (₺)', 'item_price' => 'Tutar üzeri ürün fiyatı'];
+
+    /** item_price oranları: ürünün ödenecek fiyatı = fiyat × oran. */
+    public const ITEM_RATIOS = ['0' => 'Bedava (0 ₺)', '0.25' => 'Fiyatın 1/4\'ü', '0.3333' => 'Fiyatın 1/3\'ü', '0.5' => 'Yarı fiyat (1/2)'];
+
     protected $fillable = [
-        'type', 'name', 'is_active', 'code', 'discount_kind', 'discount_value', 'max_discount', 'min_subtotal',
+        'type', 'name', 'is_active', 'code', 'discount_kind', 'discount_value', 'max_discount', 'min_subtotal', 'max_subtotal',
         'product_ids', 'buy_qty', 'get_qty', 'settings', 'starts_at', 'ends_at', 'days', 'hours_from', 'hours_until',
         'per_customer_limit', 'total_limit',
     ];
@@ -55,6 +61,7 @@ class Campaign extends Model
             'discount_value' => 'decimal:2',
             'max_discount' => 'decimal:2',
             'min_subtotal' => 'decimal:2',
+            'max_subtotal' => 'decimal:2',
         ];
     }
 
@@ -62,6 +69,29 @@ class Campaign extends Model
     {
         $value = $value ? Str::upper(preg_replace('/[^A-Za-z0-9]/', '', $value)) : null;
         $this->attributes['code'] = $value ?: null;
+    }
+
+    /** Yönetimin oluşturduğu kuponun geçerli olduğu restoranlar (restoranın kendi kampanyalarında boş). */
+    public function restaurants(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(Restaurant::class, 'campaign_restaurant');
+    }
+
+    /** Kupon müşteriye gösterilsin mi (restoran sayfası ve sepette öneri)? Kupon dışı kampanyalar her zaman görünür. */
+    public function isPublic(): bool
+    {
+        return $this->type !== 'coupon' || (bool) $this->setting('public', false);
+    }
+
+    public function isAdminCoupon(): bool
+    {
+        return $this->created_by === 'admin';
+    }
+
+    /** item_price: ürünün ödenecek fiyat oranı (0 = bedava). */
+    public function itemRatio(): float
+    {
+        return max(0.0, min(1.0, (float) $this->setting('item_ratio', 0)));
     }
 
     public function typeLabel(): string
@@ -127,12 +157,24 @@ class Campaign extends Model
             'free_delivery' => 'Ücretsiz teslimat',
             'loyalty' => 'Her '.self::num($this->setting('spend_per_point', 10)).' ₺ harcamaya 1 puan',
             'referral' => 'Arkadaşına '.$this->amountText().' indirim',
-            default => $this->amountText().' indirim',
+            default => $this->discount_kind === 'item_price'
+                ? self::num($this->min_subtotal).' ₺ üzerine '.mb_strtolower($this->amountText())
+                : $this->amountText().' indirim',
         };
     }
 
     public function amountText(): string
     {
+        if ($this->discount_kind === 'item_price') {
+            $ratio = $this->itemRatio();
+
+            return match (true) {
+                $ratio <= 0 => 'Ürün bedava',
+                abs($ratio - 0.5) < 0.01 => 'Ürün yarı fiyata',
+                default => 'Ürün 1/'.round(1 / $ratio).' fiyata',
+            };
+        }
+
         return $this->discount_kind === 'fixed'
             ? self::num($this->discount_value).' ₺'
             : '%'.self::num($this->discount_value);
@@ -144,6 +186,9 @@ class Campaign extends Model
         $parts = [];
         if ((float) $this->min_subtotal > 0) {
             $parts[] = self::num($this->min_subtotal).' ₺ üzeri';
+        }
+        if ((float) $this->max_subtotal > 0) {
+            $parts[] = self::num($this->max_subtotal).' ₺\'ye kadar';
         }
         if ($this->hours_from && $this->hours_until) {
             $parts[] = substr((string) $this->hours_from, 0, 5).'–'.substr((string) $this->hours_until, 0, 5);

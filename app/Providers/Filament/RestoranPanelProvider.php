@@ -97,7 +97,9 @@ class RestoranPanelProvider extends PanelProvider
             ->renderHook(
                 PanelsRenderHook::AUTH_LOGIN_FORM_AFTER,
                 fn (): string => '<p style="text-align:center;font-size:.875rem;color:rgb(100 116 139);margin-top:.25rem">Henüz üye değil misin? '
-                    .'<a href="'.e(route('partner.register')).'" style="color:#0077B6;font-weight:600">İşletmeni ekle</a></p>',
+                    .'<a href="'.e(route('partner.register')).'" style="color:#0077B6;font-weight:600">İşletmeni ekle</a></p>'
+                    .'<p style="text-align:center;font-size:.75rem;color:rgb(100 116 139);margin-top:.5rem">'
+                    .'<a href="'.e(config('panels.site_url').'/kvkk/uye-isyeri-aydinlatma-metni').'" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Üye işyeri KVKK aydınlatma metni</a></p>',
             )
             ->renderHook(
                 PanelsRenderHook::CONTENT_START,

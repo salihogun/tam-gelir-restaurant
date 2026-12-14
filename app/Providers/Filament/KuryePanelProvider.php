@@ -67,6 +67,12 @@ class KuryePanelProvider extends PanelProvider
                 fn (): string => '<script src="'.asset('assets/js/panel-notifications.js').'?v=1"></script>',
             )
             ->homeUrl(fn (): string => Deliveries::getUrl(panel: 'kurye'))
+            // Giriş sayfasında KVKK aydınlatma metni (konum vb. verilerin işlenmesi)
+            ->renderHook(
+                PanelsRenderHook::AUTH_LOGIN_FORM_AFTER,
+                fn (): string => '<p style="text-align:center;font-size:.75rem;color:rgb(100 116 139);margin-top:.5rem">'
+                    .'<a href="'.e(config('panels.site_url').'/kvkk/kurye-aydinlatma-metni').'" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Kurye KVKK aydınlatma metni</a></p>',
+            )
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
                 fn (): string => '<meta name="theme-color" content="#0077B6"><link rel="stylesheet" href="'.asset('assets/css/kurye-panel.css').'?v=2">'

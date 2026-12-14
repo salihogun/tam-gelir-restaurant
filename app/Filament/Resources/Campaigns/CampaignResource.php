@@ -61,6 +61,10 @@ class CampaignResource extends Resource
     {
         $is = fn (array $types) => fn (Get $get): bool => in_array($get('type'), $types, true);
         $amountTypes = ['first_order', 'min_amount', 'product_discount', 'happy_hour', 'coupon', 'referral', 'birthday'];
+        // Kupon ve tutar üzeri kampanyada "tutar üzeri ürün fiyatı" (bedava / yarı fiyat / 1/3) da seçilebilir.
+        $itemPriceTypes = ['coupon', 'min_amount'];
+        $isItemPrice = fn (Get $get): bool => in_array($get('type'), $itemPriceTypes, true) && $get('discount_kind') === 'item_price';
+        $hasAmount = fn (Get $get): bool => in_array($get('type'), $amountTypes, true) && ! $isItemPrice($get);
 
         return $schema->components([
             Grid::make(2)->columnSpanFull()->schema([
@@ -92,24 +96,42 @@ class CampaignResource extends Resource
                             ->where('restaurant_id', Campaign::currentRestaurantId())->ignore($record?->id)])
                         ->dehydrateStateUsing(fn (?string $state) => $state ? strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $state)) : null),
                     ToggleButtons::make('discount_kind')->label('İndirim şekli')->inline()->default('percent')->live()
-                        ->options(['percent' => 'Yüzde (%)', 'fixed' => 'Tutar (₺)'])
-                        ->visible($is($amountTypes)),
+                        ->options(fn (Get $get) => in_array($get('type'), $itemPriceTypes, true) ? Campaign::KINDS : ['percent' => 'Yüzde (%)', 'fixed' => 'Tutar (₺)'])
+                        ->in(fn (Get $get) => in_array($get('type'), $itemPriceTypes, true) ? array_keys(Campaign::KINDS) : ['percent', 'fixed'])
+                        ->helperText(fn (Get $get) => $isItemPrice($get) ? 'Sepet tutarı eşiği geçince seçilen üründe fiyat düşer. Ör. 300 ₺ üzerine tatlı bedava ya da yarı fiyata.' : null)
+                        ->visible($is($amountTypes))->columnSpanFull(),
+                    Select::make('settings.item_ratio')->label('Ürünün yeni fiyatı')->options(Campaign::ITEM_RATIOS)->native(false)->default('0')
+                        ->visible($isItemPrice)->required($isItemPrice),
+                    TextInput::make('settings.item_qty')->label('Kaç adede uygulanır')->integer()->minValue(1)->maxValue(10)->default(1)
+                        ->helperText('Sepetteki bu ürünlerden en ucuz olanlara uygulanır.')
+                        ->visible($isItemPrice)->required($isItemPrice),
                     TextInput::make('discount_value')->label(fn (Get $get) => $get('type') === 'referral' ? 'Arkadaşa indirim' : 'İndirim')
                         ->numeric()->minValue(0.01)
                         ->maxValue(fn (Get $get) => $get('discount_kind') === 'percent' ? 100 : 100000)
                         ->suffix(fn (Get $get) => $get('discount_kind') === 'fixed' ? '₺' : '%')
-                        ->visible($is($amountTypes))->required($is($amountTypes)),
+                        ->visible($hasAmount)->required($hasAmount),
                     TextInput::make('max_discount')->label('En fazla indirim')->numeric()->minValue(1)->suffix('₺')
                         ->helperText('Yüzdelik indirimde üst sınır (isteğe bağlı).')
                         ->visible(fn (Get $get) => $get('discount_kind') === 'percent' && in_array($get('type'), ['first_order', 'min_amount', 'happy_hour', 'coupon', 'referral', 'birthday'], true)),
-                    TextInput::make('min_subtotal')->label(fn (Get $get) => $get('type') === 'min_amount' ? 'Sepet tutarı en az' : 'En az sepet tutarı')
+                    TextInput::make('min_subtotal')->label(fn (Get $get) => $isItemPrice($get) ? 'Sepet tutarı eşiği' : ($get('type') === 'min_amount' ? 'Sepet tutarı en az' : 'En az sepet tutarı'))
                         ->numeric()->minValue(0)->suffix('₺')
                         ->visible($is(['first_order', 'min_amount', 'happy_hour', 'coupon', 'referral', 'birthday', 'free_delivery']))
-                        ->required($is(['min_amount'])),
-                    Select::make('product_ids')->label('Geçerli ürünler')->multiple()->searchable()->preload()
+                        ->helperText(fn (Get $get) => $isItemPrice($get) ? 'İndirimli ürün hariç sepet tutarı. Ör. 300 ₺: tatlı dışında 300 ₺ ve üzeri sipariş.' : null)
+                        ->required(fn (Get $get) => $get('type') === 'min_amount' || $isItemPrice($get)),
+                    TextInput::make('max_subtotal')->label('En fazla sepet tutarı')->numeric()->minValue(1)->suffix('₺')
+                        ->helperText('Bu tutarın üstündeki sepetlerde geçmez (isteğe bağlı).')
+                        ->gt('min_subtotal')->visible($is($itemPriceTypes)),
+                    Select::make('product_ids')->label(fn (Get $get) => $isItemPrice($get) ? 'İndirimli ürün(ler)' : ($get('type') === 'coupon' ? 'Yalnızca bu ürünlerde geçerli' : 'Geçerli ürünler'))
+                        ->multiple()->searchable()->preload()
                         ->options(fn () => MenuTitleItem::query()->orderBy('name')->pluck('name', 'id')->all())
-                        ->helperText(fn (Get $get) => $get('type') === 'happy_hour' ? 'Boş bırakırsanız tüm sepete uygulanır.' : null)
-                        ->visible($is(['bogo', 'product_discount', 'happy_hour']))->required($is(['bogo', 'product_discount']))
+                        ->helperText(fn (Get $get) => match (true) {
+                            $isItemPrice($get) => null,
+                            $get('type') === 'happy_hour' => 'Boş bırakırsanız tüm sepete uygulanır.',
+                            $get('type') === 'coupon' => 'Boş bırakılırsa tüm sepete uygulanır; seçilirse indirim yalnızca bu ürünlerin tutarından hesaplanır.',
+                            default => null,
+                        })
+                        ->visible(fn (Get $get) => in_array($get('type'), ['bogo', 'product_discount', 'happy_hour', 'coupon'], true) || $isItemPrice($get))
+                        ->required(fn (Get $get) => in_array($get('type'), ['bogo', 'product_discount'], true) || $isItemPrice($get))
                         ->columnSpanFull(),
                     TextInput::make('buy_qty')->label('Alınan adet')->integer()->minValue(1)->maxValue(10)->default(1)
                         ->visible($is(['bogo']))->required($is(['bogo'])),
@@ -133,6 +155,9 @@ class CampaignResource extends Resource
                         ->visible($is(['birthday']))->required($is(['birthday'])),
                     Toggle::make('settings.first_order_only')->label('Yalnızca ilk siparişte geçerli')
                         ->visible($is(['coupon'])),
+                    Toggle::make('settings.public')->label('Müşteriye göster')->default(true)
+                        ->helperText('Kod restoran sayfanızdaki kampanyalarda ve sepette öneri olarak görünür. Kapalıysa yalnızca kodu bilen kullanır.')
+                        ->visible($is(['coupon'])),
                 ]),
 
             Section::make('Geçerlilik')->columnSpanFull()->columns(2)->collapsible()
@@ -155,13 +180,33 @@ class CampaignResource extends Resource
         ]);
     }
 
+    /** Kayıttan önce: seçilen indirim şekline ait olmayan alanlar temizlenir. */
+    public static function prepare(array $data): array
+    {
+        $kind = $data['discount_kind'] ?? null;
+        if ($kind === 'item_price') {
+            $data['discount_value'] = 0;
+            $data['max_discount'] = null;
+        } else {
+            unset($data['settings']['item_ratio'], $data['settings']['item_qty']);
+            if ($kind !== 'percent') {
+                $data['max_discount'] = null;
+            }
+        }
+        if (array_key_exists('product_ids', $data)) {
+            $data['product_ids'] = array_values(array_map('intval', (array) $data['product_ids'])) ?: null;
+        }
+
+        return $data;
+    }
+
     public static function table(Table $table): Table
     {
         return $table
             ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('name')->label('Kampanya')->weight('semibold')->searchable()
-                    ->description(fn (Campaign $r) => $r->typeLabel().($r->code ? ' · '.$r->code : '')),
+                    ->description(fn (Campaign $r) => $r->typeLabel().($r->code ? ' · '.$r->code.($r->isPublic() ? '' : ' (gizli)') : '')),
                 TextColumn::make('discount_value')->label('Avantaj')
                     ->state(fn (Campaign $r) => $r->benefitText()),
                 TextColumn::make('min_subtotal')->label('Koşullar')->wrap()
@@ -177,7 +222,7 @@ class CampaignResource extends Resource
                 SelectFilter::make('type')->label('Tür')->options(Campaign::TYPES),
             ])
             ->recordActions([
-                EditAction::make()->modalWidth('3xl'),
+                EditAction::make()->modalWidth('3xl')->mutateDataUsing(fn (array $data) => self::prepare($data)),
                 DeleteAction::make()->modalDescription('Kampanya silinir; geçmiş siparişlerdeki indirim kayıtları kalır.'),
             ])
             ->emptyStateHeading('Henüz kampanya yok')
